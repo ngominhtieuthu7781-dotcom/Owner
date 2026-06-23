@@ -1,0 +1,37 @@
+-- Anti-Lag GUI Script
+local RunService = game:GetService('RunService')
+local UserInputService = game:GetService('UserInputService')
+local TweenService = game:GetService('TweenService')
+local LocalPlayer = game:GetService('Players').LocalPlayer
+local CoreGui = game:GetService('CoreGui')
+
+-- Anti-lag state
+local antiLagEnabled = false
+local maxSpeedValue = 31
+local antiLagConnection = nil
+local targetSpeed = 31
+
+-- Speed limiter function
+local function setMaxSpeed(speed)
+    targetSpeed = math.clamp(speed, 30, 32)
+    maxSpeedValue = targetSpeed
+    return targetSpeed
+end
+
+-- Anti-lag function
+local function enableAntiLag()
+    if antiLagConnection then antiLagConnection:Disconnect() end
+    
+    antiLagConnection = RunService.Heartbeat:Connect(function()
+        if not antiLagEnabled then return end
+        
+        local character = LocalPlayer.Character
+        if not character then return end
+        
+        local hrp = character:FindFirstChild('HumanoidRootPart')
+        if not hrp then return end
+        
+        -- Disable proximity prompts in range
+        for _, descendant in ipairs(workspace:GetDescendants()) do
+            if descendant:IsA('ProximityPrompt') then
+            
